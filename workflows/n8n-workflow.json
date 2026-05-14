@@ -1,0 +1,211 @@
+{
+  "name": "Gmail Auto-Responder with RAG",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "q": "from:(rajualbum295@gmail.com OR ralbum35@gmail.com OR anuj985868@gmail.com)"
+        }
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -512,
+        -16
+      ],
+      "id": "29b9b4a1-4208-4cc8-8090-832be1b9eaf5",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "SYvXyPAW2rzhX8h2",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "728f407a-7f05-4b76-b6ed-ef1c882698c5",
+              "leftValue": "={{ $json.Subject }}",
+              "rightValue": "support",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            },
+            {
+              "id": "3e61b6ae-a6f7-417a-b62f-c183f61f3e02",
+              "leftValue": "={{ $json.Subject }}",
+              "rightValue": "help",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -256,
+        -16
+      ],
+      "id": "55a5d25e-6279-4ab7-a298-fd80ea30983c",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "emailType": "text",
+        "message": "Hello from tanish manual team",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        128,
+        96
+      ],
+      "id": "68d97b14-cf84-4a3a-9733-5b5f5929c04f",
+      "name": "Reply to a message",
+      "webhookId": "c1d26865-45d5-467a-9794-499a3f177a56",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "SYvXyPAW2rzhX8h2",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "reply",
+        "messageId": "={{ $('Gmail Trigger').item.json.id }}",
+        "emailType": "text",
+        "message": "={{ $json.answer }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        -128
+      ],
+      "id": "ec42e23b-d78a-4fa0-b008-51102c4457c1",
+      "name": "Reply to a message1",
+      "webhookId": "06b37065-74b1-4d1e-aaaa-56867fd41dc0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "SYvXyPAW2rzhX8h2",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://b9e9-34-24-210-248.ngrok-free.app/ask",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "ngrok-skip-browser-warning",
+              "value": "true"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "question",
+              "value": "={{ $('Gmail Trigger').item.json.snippet }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        0,
+        -128
+      ],
+      "id": "ad3addeb-1c03-4c17-ac77-b1c406afae36",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply to a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Reply to a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b0ea3298-f233-4508-9a7e-fa8f01a20c2e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "eeaf1730083d6b7e3ac932a95e038716b74f79bde7dc421b8196b3f3e82572ad"
+  },
+  "id": "2oTG9iYHpIsUt5Hu",
+  "tags": []
+}
